@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=/api/backend
+    volumes:
+      - ./src:/app/src
+    command: npm run dev
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.backend
+    ports:
+      - "8000:8000"
+    environment:
+      - MINIMAX_API_KEY=${MINIMAX_API_KEY}
+      - WUYIN_API_KEY=${WUYIN_API_KEY}
+      - ALIYUN_OSS_REGION=${ALIYUN_OSS_REGION}
+      - ALIYUN_OSS_BUCKET=${ALIYUN_OSS_BUCKET}
+      - ALIYUN_OSS_ACCESS_KEY_ID=${ALIYUN_OSS_ACCESS_KEY_ID}
+      - ALIYUN_OSS_ACCESS_KEY_SECRET=${ALIYUN_OSS_ACCESS_KEY_SECRET}
+    volumes:
+      - ./backend:/app
+
+  audio-separator:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.audio-separator
+    ports:
+      - "8001:8001"
+    volumes:
+      - /tmp/audio-processing:/tmp/audio-processing
